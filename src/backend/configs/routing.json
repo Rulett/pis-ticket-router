@@ -1,0 +1,41 @@
+{
+  "confidence_threshold": 0.55,
+  "fallback_queue": {
+    "queue_id": "L1-TRIAGE",
+    "name": "Ручная сортировка",
+    "priority": "normal",
+    "sla_hours": 4
+  },
+  "queues": {
+    "tech_support": {
+      "queue_id": "L2-TECH",
+      "name": "Технические сбои",
+      "priority": "high",
+      "sla_hours": 8
+    },
+    "billing": {
+      "queue_id": "FIN-BILLING",
+      "name": "Оплата и документы",
+      "priority": "normal",
+      "sla_hours": 24
+    },
+    "access": {
+      "queue_id": "IAM-ACCESS",
+      "name": "Доступ и учётные записи",
+      "priority": "high",
+      "sla_hours": 4
+    },
+    "product_info": {
+      "queue_id": "L1-CONSULT",
+      "name": "Консультации по продукту",
+      "priority": "low",
+      "sla_hours": 48
+    },
+    "security_incident": {
+      "queue_id": "SOC-INCIDENT",
+      "name": "Информационная безопасность",
+      "priority": "critical",
+      "sla_hours": 1
+    }
+  }
+}
