@@ -1,4 +1,5 @@
-"""Demo web UI: sends a ticket to the REST API and shows the chosen route.
+"""Demo web UI: sends a ticket to the REST API, shows the chosen route and
+lets an operator confirm or correct the category.
 
 The UI never loads the model itself; it talks to the API at ``API_URL``.
 """
@@ -98,6 +99,24 @@ if r:
     st.dataframe(probs, hide_index=True, use_container_width=True, column_config={
         "Вероятность": st.column_config.ProgressColumn("Вероятность", min_value=0.0, max_value=1.0, format="%.3f")})
     st.caption(f"request_id={r['request_id']} · модель {r['model']} · {r['latency_ms']} мс")
+
+    with st.form("feedback"):
+        st.markdown("**Проверка оператором**")
+        categories = list(CATEGORY_RU)
+        correct = st.selectbox("Верная категория", categories, index=categories.index(r["category"]),
+                               format_func=lambda c: CATEGORY_RU[c])
+        comment = st.text_input("Комментарий", max_chars=1000)
+        if st.form_submit_button("Сохранить"):
+            try:
+                fb = httpx.post(f"{API_URL}/v1/tickets/{r['request_id']}/feedback",
+                                json={"correct_category": correct, "comment": comment}, timeout=10)
+            except httpx.HTTPError as exc:
+                st.error(f"Не удалось обратиться к API: {exc}")
+            else:
+                if fb.status_code == 201:
+                    st.success("Решение сохранено и попадёт в данные для дообучения.")
+                else:
+                    st.error(f"API вернуло ошибку {fb.status_code}: {fb.text[:300]}")
 
 if st.session_state.get("history"):
     st.subheader("История запросов")
