@@ -1,6 +1,23 @@
 name: ticket-router
 
 services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ticket_router}
+      POSTGRES_USER: ${POSTGRES_USER:-router}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-router}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
   api:
     build:
       context: ..
@@ -9,11 +26,15 @@ services:
     environment:
       MODEL_BACKEND: ${MODEL_BACKEND:-transformer}
       MODEL_DIR: /app/models/${MODEL_NAME:-mbert}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-router}:${POSTGRES_PASSWORD:-router}@db:5432/${POSTGRES_DB:-ticket_router}
     volumes:
       - ../models:/app/models:ro
       - ../logs:/app/logs
     ports:
       - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
 
   ui:
@@ -29,3 +50,6 @@ services:
       api:
         condition: service_healthy
     restart: unless-stopped
+
+volumes:
+  pgdata:

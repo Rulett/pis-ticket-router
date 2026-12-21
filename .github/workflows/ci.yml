@@ -11,6 +11,20 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: ticket_router
+          POSTGRES_USER: router
+          POSTGRES_PASSWORD: router
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U router -d ticket_router"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - name: Checkout
         run: git clone --depth 1 --branch "$BRANCH" "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
@@ -24,6 +38,8 @@ jobs:
       - name: Verify data checksums
         run: python src/backend/ml/verify_data.py
       - name: Train baseline and run tests
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://router:router@localhost:5432/ticket_router
         run: |
           python src/backend/ml/train_baseline.py
           pytest
