@@ -1,0 +1,7 @@
+run_name,base_model,epochs,lr,batch_size,max_length,best_epoch,best_val_macro_f1,train_seconds,n_parameters
+mbert_lr3e-5,google-bert/bert-base-multilingual-cased,3,3e-05,16,256,2,1.0,788.1,177857285
+rubert_tiny2_lr5e-5,cointegrated/rubert-tiny2,5,5e-05,16,256,2,1.0,241.3,29195333
+rubert_tiny2_lr1e-4,cointegrated/rubert-tiny2,5,0.0001,16,256,1,1.0,407.3,29195333
+rubert_tiny2_lr3e-4,cointegrated/rubert-tiny2,5,0.0003,16,256,1,1.0,77.9,29195333
+mbert_lr2e-5,google-bert/bert-base-multilingual-cased,3,2e-05,16,256,2,0.9955,1317.8,177857285
+mbert_lr5e-5,google-bert/bert-base-multilingual-cased,3,5e-05,16,256,2,0.9955,766.0,177857285

@@ -1,0 +1,67 @@
+{
+  "run_name": "rubert_tiny2_lr5e-5",
+  "base_model": "cointegrated/rubert-tiny2",
+  "epochs": 5,
+  "lr": 5e-05,
+  "batch_size": 16,
+  "max_length": 256,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.1,
+  "seed": 42,
+  "best_epoch": 2,
+  "best_val_macro_f1": 1.0,
+  "train_seconds": 241.3,
+  "n_parameters": 29195333,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.4488,
+      "val_loss": 0.9859,
+      "val_macro_f1": 0.9863,
+      "val_accuracy": 0.9864,
+      "val_macro_recall": 0.9864,
+      "val_macro_precision": 0.9863,
+      "epoch_seconds": 149.3
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6113,
+      "val_loss": 0.2551,
+      "val_macro_f1": 1.0,
+      "val_accuracy": 1.0,
+      "val_macro_recall": 1.0,
+      "val_macro_precision": 1.0,
+      "epoch_seconds": 41.0
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.1757,
+      "val_loss": 0.0907,
+      "val_macro_f1": 1.0,
+      "val_accuracy": 1.0,
+      "val_macro_recall": 1.0,
+      "val_macro_precision": 1.0,
+      "epoch_seconds": 19.1
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.0806,
+      "val_loss": 0.0575,
+      "val_macro_f1": 1.0,
+      "val_accuracy": 1.0,
+      "val_macro_recall": 1.0,
+      "val_macro_precision": 1.0,
+      "epoch_seconds": 16.2
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.0612,
+      "val_loss": 0.0509,
+      "val_macro_f1": 1.0,
+      "val_accuracy": 1.0,
+      "val_macro_recall": 1.0,
+      "val_macro_precision": 1.0,
+      "epoch_seconds": 15.6
+    }
+  ]
+}

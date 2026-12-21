@@ -1,0 +1,7 @@
+model,ngram_range,C,val_macro_f1,val_accuracy,val_log_loss,fit_seconds
+tfidf_logreg,1-1,0.1,1.0,1.0,0.8027,0.06
+tfidf_logreg,1-1,1.0,1.0,1.0,0.1794,0.04
+tfidf_logreg,1-1,10.0,1.0,1.0,0.0304,0.04
+tfidf_logreg,1-2,0.1,1.0,1.0,0.8762,0.61
+tfidf_logreg,1-2,1.0,1.0,1.0,0.2029,1.28
+tfidf_logreg,1-2,10.0,1.0,1.0,0.0348,0.66

@@ -1,0 +1,11 @@
+{
+  "load_s": 5.1,
+  "n": 200,
+  "p50_ms": 67.2,
+  "p95_ms": 94.2,
+  "mean_ms": 67.1,
+  "rps_sequential": 14.9,
+  "rps_parallel": 15.4,
+  "parallel_errors": 0,
+  "rss_mb": 1329.0
+}

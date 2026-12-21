@@ -1,0 +1,47 @@
+{
+  "run_name": "mbert_lr5e-5",
+  "base_model": "google-bert/bert-base-multilingual-cased",
+  "epochs": 3,
+  "lr": 5e-05,
+  "batch_size": 16,
+  "max_length": 256,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.1,
+  "seed": 42,
+  "best_epoch": 2,
+  "best_val_macro_f1": 0.9955,
+  "train_seconds": 766.0,
+  "n_parameters": 177857285,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.0307,
+      "val_loss": 0.0689,
+      "val_macro_f1": 0.9909,
+      "val_accuracy": 0.9909,
+      "val_macro_recall": 0.9909,
+      "val_macro_precision": 0.9913,
+      "epoch_seconds": 258.8
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.0167,
+      "val_loss": 0.0069,
+      "val_macro_f1": 0.9955,
+      "val_accuracy": 0.9955,
+      "val_macro_recall": 0.9955,
+      "val_macro_precision": 0.9956,
+      "epoch_seconds": 255.1
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.0039,
+      "val_loss": 0.0134,
+      "val_macro_f1": 0.9955,
+      "val_accuracy": 0.9955,
+      "val_macro_recall": 0.9955,
+      "val_macro_precision": 0.9956,
+      "epoch_seconds": 251.8
+    }
+  ]
+}
