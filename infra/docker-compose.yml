@@ -1,0 +1,31 @@
+name: ticket-router
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: infra/docker/api.Dockerfile
+    image: ticket-router-api:1.0.0
+    environment:
+      MODEL_BACKEND: ${MODEL_BACKEND:-transformer}
+      MODEL_DIR: /app/models/${MODEL_NAME:-mbert}
+    volumes:
+      - ../models:/app/models:ro
+      - ../logs:/app/logs
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: ..
+      dockerfile: infra/docker/ui.Dockerfile
+    image: ticket-router-ui:1.0.0
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped

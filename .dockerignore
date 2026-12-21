@@ -1,0 +1,10 @@
+.venv
+.git
+models
+logs
+reports
+data/raw
+data/challenge
+**/__pycache__
+src/backend/tests
+src/backend/ml
