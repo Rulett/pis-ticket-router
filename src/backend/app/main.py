@@ -5,6 +5,7 @@ Endpoints:
     GET  /v1/categories: categories, queues and the confidence threshold.
     POST /v1/tickets/classify: classify and route one ticket.
     POST /v1/tickets/classify/batch: classify and route up to 32 tickets.
+    POST /v1/tickets/{request_id}/feedback: save the category chosen by an operator.
 """
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ from app import __version__
 from app.api.deps import state
 from app.api.routes import service, tickets
 from app.core.config import ServiceSettings
+from app.db.storage import create_store
 from app.services.predictor import load_predictor
 from app.services.routing import Router
 
@@ -30,7 +32,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Load settings, routing rules and the model once at startup.
+    """Load settings, routing rules, the store and the model once at startup.
 
     If the model fails to load, the service still starts and ``/health``
     reports the ``degraded`` status.
@@ -44,6 +46,8 @@ async def lifespan(app: FastAPI):
     settings = ServiceSettings()
     state.settings = settings
     state.router = Router.from_file(settings.routing_config)
+    state.store = create_store(settings.database_url, settings.log_dir)
+    logger.info("Хранилище результатов: %s", type(state.store).__name__)
     try:
         state.predictor = load_predictor(settings.backend, settings.model_dir, settings.max_length)
         state.router.validate_labels(state.predictor.labels)
@@ -52,6 +56,7 @@ async def lifespan(app: FastAPI):
         logger.exception("Не удалось загрузить модель из %s", settings.model_dir)
         state.predictor = None
     yield
+    state.store.close()
 
 
 app = FastAPI(

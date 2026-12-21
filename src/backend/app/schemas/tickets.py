@@ -119,3 +119,31 @@ class HealthOut(BaseModel):
     model_loaded: bool
     model: str | None
     version: str
+
+
+class FeedbackIn(BaseModel):
+    """Operator decision on a classified ticket.
+
+    Attributes:
+        correct_category: Category chosen by the operator.
+        comment: Optional comment, up to 1000 characters.
+    """
+
+    correct_category: str = Field(..., min_length=1, max_length=64, description="Верная категория")
+    comment: str = Field("", max_length=1000, description="Комментарий оператора")
+
+
+class FeedbackOut(BaseModel):
+    """Saved operator decision.
+
+    Attributes:
+        request_id: Id of the ticket.
+        predicted: Category predicted by the model.
+        correct_category: Category chosen by the operator.
+        model_was_right: Whether the model answer was confirmed.
+    """
+
+    request_id: str
+    predicted: str
+    correct_category: str
+    model_was_right: bool

@@ -45,7 +45,9 @@ class ServiceSettings:
         routing_config: Path to the routing rules JSON (``ROUTING_CONFIG``).
         max_length: Maximum tokenized sequence length (``MAX_LENGTH``).
         max_batch_size: Maximum number of tickets in a batch request (``MAX_BATCH_SIZE``).
-        log_path: Path of the JSON Lines request log (``REQUEST_LOG``).
+        database_url: SQLAlchemy URL of the prediction database (``DATABASE_URL``);
+            if empty, predictions and feedback are written to JSON Lines files.
+        log_dir: Directory of the JSON Lines files (``LOG_DIR``).
     """
 
     backend: str = field(default_factory=lambda: os.getenv("MODEL_BACKEND", "transformer"))
@@ -57,6 +59,5 @@ class ServiceSettings:
     )
     max_length: int = field(default_factory=lambda: int(os.getenv("MAX_LENGTH", "256")))
     max_batch_size: int = field(default_factory=lambda: int(os.getenv("MAX_BATCH_SIZE", "32")))
-    log_path: Path = field(
-        default_factory=lambda: Path(os.getenv("REQUEST_LOG", "logs/requests.jsonl"))
-    )
+    database_url: str = field(default_factory=lambda: os.getenv("DATABASE_URL", ""))
+    log_dir: Path = field(default_factory=lambda: Path(os.getenv("LOG_DIR", "logs")))

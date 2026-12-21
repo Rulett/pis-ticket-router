@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 @pytest.fixture(scope="module")
 def client(tmp_path_factory):
-    """Start the API with the baseline model and a temporary request log.
+    """Start the API with the baseline model and a temporary file store.
 
     Args:
         tmp_path_factory: Pytest factory for temporary directories.
@@ -29,7 +29,8 @@ def client(tmp_path_factory):
         subprocess.run([sys.executable, str(ROOT / "src" / "backend" / "ml" / "train_baseline.py")], check=True, cwd=ROOT)
     os.environ["MODEL_BACKEND"] = "tfidf"
     os.environ["MODEL_DIR"] = str(ROOT / "models" / "baseline")
-    os.environ["REQUEST_LOG"] = str(tmp_path_factory.mktemp("logs") / "requests.jsonl")
+    os.environ["LOG_DIR"] = str(tmp_path_factory.mktemp("logs"))
+    os.environ.pop("DATABASE_URL", None)
     import app.main as main
 
     importlib.reload(main)
@@ -86,10 +87,31 @@ def test_batch_limit(client):
 
 
 def test_request_is_logged(client):
-    """Every classification is written to the request log."""
+    """Every classification is saved to the store."""
     client.post("/v1/tickets/classify", json={"body": "Нужен акт сверки за квартал"})
-    log = Path(os.environ["REQUEST_LOG"])
+    log = Path(os.environ["LOG_DIR"]) / "requests.jsonl"
     assert log.exists() and log.read_text(encoding="utf-8").strip()
+
+
+def test_feedback_saved(client):
+    """An operator can correct the category of a classified ticket."""
+    rid = client.post("/v1/tickets/classify", json={"body": "Не могу войти в аккаунт, пароль не подходит"},
+                      headers={"X-Request-ID": "fb-test-1"}).json()["request_id"]
+    r = client.post(f"/v1/tickets/{rid}/feedback", json={"correct_category": "security_incident"})
+    assert r.status_code == 201
+    assert r.json()["correct_category"] == "security_incident"
+
+
+def test_feedback_unknown_ticket(client):
+    """Feedback for a ticket that was never classified returns 404."""
+    r = client.post("/v1/tickets/missing/feedback", json={"correct_category": "billing"})
+    assert r.status_code == 404
+
+
+def test_feedback_unknown_category(client):
+    """Feedback with a category outside the routing config returns 422."""
+    r = client.post("/v1/tickets/fb-test-1/feedback", json={"correct_category": "spam"})
+    assert r.status_code == 422
 
 
 def test_openapi_available(client):

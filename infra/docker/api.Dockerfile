@@ -5,7 +5,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     MODEL_BACKEND=transformer \
     MODEL_DIR=/app/models/mbert \
-    REQUEST_LOG=/app/logs/requests.jsonl \
+    LOG_DIR=/app/logs \
     OMP_NUM_THREADS=4
 
 WORKDIR /app
