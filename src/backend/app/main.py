@@ -22,6 +22,7 @@ from app import __version__
 from app.api.deps import state
 from app.api.routes import service, tickets
 from app.core.config import ServiceSettings
+from app.db.migrate import upgrade_database, wait_for_database
 from app.db.storage import create_store
 from app.services.predictor import load_predictor
 from app.services.routing import Router
@@ -32,7 +33,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Load settings, routing rules, the store and the model once at startup.
+    """Load settings and routing rules, migrate the database, open the store and load the model.
 
     If the model fails to load, the service still starts and ``/health``
     reports the ``degraded`` status.
@@ -46,6 +47,9 @@ async def lifespan(app: FastAPI):
     settings = ServiceSettings()
     state.settings = settings
     state.router = Router.from_file(settings.routing_config)
+    if settings.database_url:
+        wait_for_database(settings.database_url)
+        upgrade_database(settings.database_url)
     state.store = create_store(settings.database_url, settings.log_dir)
     logger.info("Хранилище результатов: %s", type(state.store).__name__)
     try:

@@ -1,6 +1,6 @@
 """Tests of the prediction and feedback stores.
 
-``SqlStore`` runs on an in-memory SQLite database and, when the
+``SqlStore`` runs on a SQLite file migrated with Alembic and, when the
 ``TEST_DATABASE_URL`` variable is set (as in CI), also on PostgreSQL.
 """
 import os
@@ -8,9 +8,10 @@ import uuid
 
 import pytest
 
+from app.db.migrate import upgrade_database
 from app.db.storage import FeedbackRecord, JsonlStore, PredictionRecord, SqlStore
 
-SQL_URLS = ["sqlite://"] + ([os.environ["TEST_DATABASE_URL"]] if os.getenv("TEST_DATABASE_URL") else [])
+SQL_URLS = ["sqlite"] + ([os.environ["TEST_DATABASE_URL"]] if os.getenv("TEST_DATABASE_URL") else [])
 
 
 def make_record(request_id: str, category: str = "billing") -> PredictionRecord:
@@ -39,7 +40,12 @@ def store(request, tmp_path):
     Yields:
         An empty store.
     """
-    s = JsonlStore(tmp_path) if request.param == "jsonl" else SqlStore(request.param)
+    if request.param == "jsonl":
+        s = JsonlStore(tmp_path)
+    else:
+        url = f"sqlite:///{tmp_path / 'test.db'}" if request.param == "sqlite" else request.param
+        upgrade_database(url)
+        s = SqlStore(url)
     yield s
     s.close()
 

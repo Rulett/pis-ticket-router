@@ -21,6 +21,7 @@ src/
       services/                 загрузка моделей и маршрутизация по очередям
       utils/                    метрики качества
     configs/routing.json        категории -> очереди, приоритет, SLA, порог уверенности
+    migrations/, alembic.ini    миграции схемы базы данных (Alembic)
     ml/                         данные, обучение, оценка, выгрузка обратной связи, нагрузочный тест
     tests/                      pytest: маршрутизация, хранилище, API
   ui/                           веб-интерфейс Streamlit
@@ -86,6 +87,20 @@ curl -X POST http://localhost:8000/v1/tickets/classify \
 
 - `predictions` — тема и текст тикета, категория, уверенность, очередь, флаг ручной сортировки, модель, время ответа;
 - `feedback` — категория, которую подтвердил или исправил оператор.
+
+Схема базы создаётся и обновляется миграциями Alembic. Сервис api при запуске дожидается готовности базы и сам применяет
+недостающие миграции. Вручную это делается так:
+
+```bash
+DATABASE_URL=postgresql+psycopg://router:router@localhost:5432/ticket_router \
+  alembic -c src/backend/alembic.ini upgrade head
+```
+
+Новая миграция после изменения таблиц в `app/db/storage.py`:
+
+```bash
+alembic -c src/backend/alembic.ini revision --autogenerate -m "describe change"
+```
 
 Оператор отправляет решение из интерфейса или запросом:
 

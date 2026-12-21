@@ -151,7 +151,7 @@ feedback = Table(
 class SqlStore(PredictionStore):
     """Store backed by a relational database through SQLAlchemy.
 
-    Tables are created on start if they do not exist.
+    The schema is created by Alembic migrations (see ``app.db.migrate``).
 
     Args:
         url: SQLAlchemy database URL, e.g.
@@ -160,7 +160,6 @@ class SqlStore(PredictionStore):
 
     def __init__(self, url: str):
         self.engine: Engine = create_engine(url, pool_pre_ping=True)
-        metadata.create_all(self.engine)
 
     def save_predictions(self, records: list[PredictionRecord]) -> None:
         """Insert classified tickets in one transaction.

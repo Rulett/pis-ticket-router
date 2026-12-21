@@ -16,6 +16,8 @@ RUN pip install -r requirements.txt
 
 COPY src/backend/app/ src/backend/app/
 COPY src/backend/configs/ src/backend/configs/
+COPY src/backend/migrations/ src/backend/migrations/
+COPY src/backend/alembic.ini src/backend/alembic.ini
 COPY data/processed/label_mapping.json data/processed/label_mapping.json
 
 RUN useradd --create-home appuser && mkdir -p /app/logs && chown -R appuser /app
