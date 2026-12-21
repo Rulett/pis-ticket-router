@@ -5,6 +5,7 @@ logs
 reports
 data/raw
 data/challenge
+data/feedback
 **/__pycache__
 src/backend/tests
 src/backend/ml

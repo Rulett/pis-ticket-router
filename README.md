@@ -16,12 +16,13 @@ src/
       main.py                   создание приложения, middleware, обработчики ошибок
       api/                      маршруты (routes/) и общее состояние сервиса (deps.py)
       core/                     настройки и пути
+      db/                       хранилище результатов и обратной связи (PostgreSQL / JSONL)
       schemas/                  модели запросов и ответов
       services/                 загрузка моделей и маршрутизация по очередям
       utils/                    метрики качества
     configs/routing.json        категории -> очереди, приоритет, SLA, порог уверенности
-    ml/                         данные, обучение, оценка, нагрузочный тест
-    tests/                      pytest: маршрутизация и API
+    ml/                         данные, обучение, оценка, выгрузка обратной связи, нагрузочный тест
+    tests/                      pytest: маршрутизация, хранилище, API
   ui/                           веб-интерфейс Streamlit
 data/
   raw/, processed/              синтетический набор и выборки train/val/test
@@ -30,7 +31,7 @@ models/                         веса обученных моделей
 reports/                        метрики, матрицы ошибок, эксперименты, графики EDA
 infra/
   docker/                       Dockerfile для API и интерфейса
-  docker-compose.yml            API и интерфейс
+  docker-compose.yml            PostgreSQL, API и интерфейс
   requirements/                 зависимости образов (api.txt, ui.txt) и разработки (dev.txt)
 pyproject.toml                  метаданные проекта и настройки pytest
 .github/workflows/ci.yml        CI: проверка данных, тесты, сборка образов
@@ -65,6 +66,7 @@ docker compose -f infra/docker-compose.yml up --build -d
 # API:        http://localhost:8000/docs
 # Health:     http://localhost:8000/health
 # Интерфейс:  http://localhost:8501
+# PostgreSQL: localhost:5432, база ticket_router
 ```
 
 Модель выбирается переменными окружения: `MODEL_NAME=mbert` (по умолчанию), `MODEL_NAME=rubert_tiny2`,
@@ -77,6 +79,30 @@ curl -X POST http://localhost:8000/v1/tickets/classify \
   -H "Content-Type: application/json" \
   -d '{"subject": "Списали дважды", "body": "С карты дважды списали оплату за подписку"}'
 ```
+
+## Хранение результатов и обратная связь
+
+В Docker Compose результаты классификации сохраняются в PostgreSQL 18 (сервис `db`, том `pgdata`):
+
+- `predictions` — тема и текст тикета, категория, уверенность, очередь, флаг ручной сортировки, модель, время ответа;
+- `feedback` — категория, которую подтвердил или исправил оператор.
+
+Оператор отправляет решение из интерфейса или запросом:
+
+```bash
+curl -X POST http://localhost:8000/v1/tickets/<request_id>/feedback \
+  -H "Content-Type: application/json" \
+  -d '{"correct_category": "billing", "comment": "проверено"}'
+```
+
+Проверенные обращения выгружаются в формате обучающих выборок для дообучения модели:
+
+```bash
+DATABASE_URL=postgresql+psycopg://router:router@localhost:5432/ticket_router \
+  python src/backend/ml/export_feedback.py --out data/feedback/labelled.csv
+```
+
+Без `DATABASE_URL` (локальный запуск) те же данные пишутся в `logs/requests.jsonl` и `logs/feedback.jsonl`.
 
 ## Запуск без Docker
 
