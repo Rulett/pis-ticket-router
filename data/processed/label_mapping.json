@@ -1,0 +1,16 @@
+{
+  "label2id": {
+    "tech_support": 0,
+    "billing": 1,
+    "access": 2,
+    "product_info": 3,
+    "security_incident": 4
+  },
+  "id2label": {
+    "0": "tech_support",
+    "1": "billing",
+    "2": "access",
+    "3": "product_info",
+    "4": "security_incident"
+  }
+}
