@@ -33,6 +33,7 @@ reports/                        метрики, матрицы ошибок, э�
 infra/
   docker/                       Dockerfile для API и интерфейса
   docker-compose.yml            PostgreSQL, API и интерфейс
+  .env.example                  пример настроек базы данных и модели
   requirements/                 зависимости образов (api.txt, ui.txt) и разработки (dev.txt)
 pyproject.toml                  метаданные проекта и настройки pytest
 .github/workflows/ci.yml        CI: проверка данных, тесты, сборка образов
@@ -63,6 +64,7 @@ python src/backend/ml/evaluate.py
 ## Запуск системы (Docker)
 
 ```bash
+cp infra/.env.example infra/.env
 docker compose -f infra/docker-compose.yml up --build -d
 # API:        http://localhost:8000/docs
 # Health:     http://localhost:8000/health
@@ -70,7 +72,7 @@ docker compose -f infra/docker-compose.yml up --build -d
 # PostgreSQL: localhost:5432, база ticket_router
 ```
 
-Модель выбирается переменными окружения: `MODEL_NAME=mbert` (по умолчанию), `MODEL_NAME=rubert_tiny2`,
+Настройки базы данных и модели задаются в `infra/.env`. Модель выбирается переменными: `MODEL_NAME=mbert` (по умолчанию), `MODEL_NAME=rubert_tiny2`,
 или `MODEL_BACKEND=tfidf MODEL_NAME=baseline`.
 
 Пример запроса:
